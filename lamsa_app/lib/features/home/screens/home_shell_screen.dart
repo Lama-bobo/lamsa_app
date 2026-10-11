@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/features/history/presentation/pages/history_page.dart';
 import 'package:lamsa_app/features/home/presentation/cubit/home_nav_cubit.dart';
 
+import 'package:lamsa_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:lamsa_app/features/home/screens/placeholder_tab_screen.dart';
 import 'package:lamsa_app/features/home/widgets/lamsa_bottom_nav_bar.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/screens/live_translation_screen.dart';
@@ -23,22 +25,14 @@ class HomeShellScreen extends StatelessWidget {
 class _HomeShellView extends StatelessWidget {
   const _HomeShellView();
 
-  Widget _buildTab(HomeTab tab) {
-    return switch (tab) {
-      HomeTab.live => const LiveTranslationScreen(),
-            HomeTab.voice => const ReverseTranslationScreen(),
-           HomeTab.dictionary => const DictionaryScreen(),
-      HomeTab.history => const PlaceholderTabScreen(
-          title: 'السجل والمفضلة',
-          icon: Icons.history_rounded,
-          description: 'ترجماتك السابقة وعبارات الطوارئ السريعة.\nقريباً.',
-        ),
-      HomeTab.settings => const PlaceholderTabScreen(
-          title: 'الإعدادات والوصول الشامل',
-          icon: Icons.settings_rounded,
-          description: 'سرعة النطق، الاهتزاز التكتيكي، والوضع عالي التباين.\nقريباً.',
-        ),
-    };
+    Widget _buildTab(HomeTab tab) {
+  return switch (tab) {
+  HomeTab.live => const LiveTranslationScreen(),
+  HomeTab.voice => const ReverseTranslationScreen(),
+  HomeTab.dictionary => const DictionaryScreen(),
+  HomeTab.history => const HistoryPage(),
+  HomeTab.settings => const SettingsPage(),
+};
   }
 
   @override
