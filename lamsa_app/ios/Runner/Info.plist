@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+
+	<!-- صلاحيات الصوت (تظهر للمستخدم عند طلب الإذن) -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>نستخدم الميكروفون لتحويل كلامك إلى نص</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>نستخدم التعرف على الكلام لتحويل صوتك إلى إشارات</string>
 </dict>
 </plist>

@@ -4,6 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
+// ===== الصوت =====
+import 'package:lamsa_app/core/speech/data/flutter_tts_service.dart';
+import 'package:lamsa_app/core/speech/data/speech_to_text_service_impl.dart';
+import 'package:lamsa_app/core/speech/domain/services/stt_service.dart';
+import 'package:lamsa_app/core/speech/domain/services/tts_service.dart';
+
+import 'package:lamsa_app/core/speech/presentation/voice_input_cubit.dart';
+import 'package:lamsa_app/core/speech/usecases/speech_usecases.dart';
 import 'package:lamsa_app/features/dictionary/data/repositories/mock_sign_dictionary_repository.dart';
 import 'package:lamsa_app/features/dictionary/presentation/bloc/dictionary_bloc.dart';
 import 'package:lamsa_app/features/history/data/data/datasources/history_local_datasource.dart';
@@ -14,7 +22,7 @@ import 'package:lamsa_app/features/history/presentation/bloc/history_bloc.dart';
 import 'package:lamsa_app/features/home/screens/home_shell_screen.dart';
 import 'package:lamsa_app/features/live_translation/data/repositories/mock_hand_tracking_repository.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/live_translation_bloc.dart';
-import 'package:lamsa_app/features/reverse_translation/data/repositories/mock_speech_recognition_repository.dart';
+import 'package:lamsa_app/features/reverse_translation/data/repositories/stt_speech_recognition_repository.dart';
 import 'package:lamsa_app/features/reverse_translation/presentation/bloc/reverse_translation_bloc.dart';
 // ===== الإعدادات =====
 import 'package:lamsa_app/features/settings/data/datasources/settings_local_datasource.dart';
@@ -24,6 +32,7 @@ import 'package:lamsa_app/features/settings/presentation/bloc/settings_bloc.dart
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+    GoogleFonts.config.allowRuntimeFetching = false;
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -42,7 +51,6 @@ Future<void> main() async {
   final box =
       await Hive.openBox<HistoryItemModel>(HistoryLocalDataSource.boxName);
   final historyLocal = HistoryLocalDataSource(box);
-  await historyLocal.seedIfEmpty(); // بيانات تجريبية، احذفيها لاحقاً
   final historyRepo = HistoryRepositoryImpl(historyLocal);
 
   // الإعدادات
@@ -62,26 +70,46 @@ class LamsaApp extends StatelessWidget {
     required this.settingsRepo,
   });
 
+  /// مفتاح ثابت: بيخلّي التطبيق يحافظ على حالته (التبويب والكاميرا...)
+  /// لما نشغّل/نطفّي فلتر التباين العالي.
+  static final GlobalKey _appContentKey = GlobalKey();
+
+  /// مصفوفة تباين: بتفتّح الألوان الفاتحة وبتغمّق الخلفيات.
+  /// (جرّبي تغيير 1.35 و -20 لو بدك أقوى أو أخف)
+  static const List<double> _highContrastMatrix = [
+    1.35, 0, 0, 0, -20, //
+    0, 1.35, 0, 0, -20, //
+    0, 0, 1.35, 0, -20, //
+    0, 0, 0, 1, 0, //
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'لَمسَة',
-      theme: _buildTheme(),
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
-      ),
-      home: MultiBlocProvider(
+    return MultiRepositoryProvider(
+      providers: [
+        // ===== خدمات الصوت =====
+        RepositoryProvider<TtsService>(create: (_) => FlutterTtsService()),
+        RepositoryProvider<SttService>(create: (_) => SpeechToTextServiceImpl()),
+        RepositoryProvider<SpeakText>(
+          create: (ctx) => SpeakText(
+            tts: ctx.read<TtsService>(),
+            settings: settingsRepo,
+          ),
+        ),
+      ],
+      child: MultiBlocProvider(
         providers: [
           BlocProvider(
             create: (_) => LiveTranslationBloc(
               repository: const MockHandTrackingRepository(),
+              settings: settingsRepo,
             )..add(const LiveTranslationStarted()),
           ),
+          // ===== الترجمة الصوتية: الميكروفون الحقيقي =====
           BlocProvider(
-            create: (_) => ReverseTranslationBloc(
-              repository: MockSpeechRecognitionRepository(),
+            create: (ctx) => ReverseTranslationBloc(
+              repository: SttSpeechRecognitionRepository(ctx.read<SttService>()),
+              settings: settingsRepo,
             ),
           ),
           BlocProvider(
@@ -105,8 +133,42 @@ class LamsaApp extends StatelessWidget {
               saveSettings: SaveSettings(settingsRepo),
             )..add(const SettingsStarted()),
           ),
+          // ===== الإدخال الصوتي (الميكروفون) =====
+          BlocProvider(
+            create: (ctx) => VoiceInputCubit(
+              startListening: StartListening(ctx.read<SttService>()),
+              stopListening: StopListening(ctx.read<SttService>()),
+            ),
+          ),
         ],
-        child: const HomeShellScreen(),
+        child: BlocBuilder<SettingsBloc, SettingsState>(
+          buildWhen: (prev, curr) =>
+              prev.settings.highContrast != curr.settings.highContrast,
+          builder: (context, settingsState) {
+            final highContrast = settingsState.settings.highContrast;
+
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              title: 'لَمسَة',
+              theme: _buildTheme(),
+              builder: (context, child) {
+                final content = KeyedSubtree(
+                  key: _appContentKey,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                );
+                if (!highContrast) return content;
+                return ColorFiltered(
+                  colorFilter: const ColorFilter.matrix(_highContrastMatrix),
+                  child: content,
+                );
+              },
+              home: const HomeShellScreen(),
+            );
+          },
+        ),
       ),
     );
   }

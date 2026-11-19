@@ -36,7 +36,7 @@ class DictionaryScreen extends StatelessWidget {
 
             return Column(
               children: [
-                DictionaryHeader(signCount: 500),
+                const DictionaryHeader(signCount: 500),
                 DictionarySearchBar(
                   onChanged: (value) =>
                       bloc.add(DictionarySearchChanged(value)),

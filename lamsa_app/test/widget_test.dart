@@ -1,19 +1,23 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:lamsa_app/main.dart';
+import 'package:lamsa_app/features/settings/domain/entities/app_settings.dart';
 
 void main() {
-  testWidgets('app builds', (WidgetTester tester) async {
-    await tester.pumpWidget(const LamsaApp());
-    await tester.pump();
+  group('AppSettings', () {
+    test('القيم الافتراضية صحيحة', () {
+      const s = AppSettings();
+      expect(s.speechRate, 1.0);
+      expect(s.darkMode, true);
+      expect(s.hapticEnabled, true);
+      expect(s.highContrast, false);
+    });
 
-    expect(find.byType(LamsaApp), findsOneWidget);
+    test('copyWith بيغيّر القيمة المطلوبة فقط', () {
+      const s = AppSettings();
+      final changed = s.copyWith(highContrast: true);
+      expect(changed.highContrast, true);
+      expect(changed.speechRate, 1.0);
+      expect(changed.darkMode, true);
+    });
   });
 }

@@ -46,3 +46,6 @@ final class ReverseTranslationSpeakingChanged extends ReverseTranslationEvent {
   @override
   List<Object?> get props => [isSpeaking];
 }
+final class ReverseTranslationListeningEnded extends ReverseTranslationEvent {
+  const ReverseTranslationListeningEnded();
+}

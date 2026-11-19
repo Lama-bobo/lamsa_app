@@ -5,21 +5,28 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lamsa_app/features/reverse_translation/domain/entities/speech_recognition_result.dart';
 import 'package:lamsa_app/features/reverse_translation/domain/repositories/speech_recognition_repository.dart';
-
+import 'package:lamsa_app/features/settings/domain/repositories/settings_repository.dart';
 part 'reverse_translation_event.dart';
 part 'reverse_translation_state.dart';
 
 class ReverseTranslationBloc
     extends Bloc<ReverseTranslationEvent, ReverseTranslationState> {
-  ReverseTranslationBloc({
+   ReverseTranslationBloc({
     required SpeechRecognitionRepository repository,
+    required SettingsRepository settings,
     FlutterTts? tts,
   })  : _repository = repository,
+        _settings = settings,
         _tts = tts ?? FlutterTts(),
         super(const ReverseTranslationState()) {
     on<ReverseTranslationMicToggled>(_onMicToggled);
     on<ReverseTranslationSpeechResultReceived>(_onSpeechResultReceived);
     on<ReverseTranslationSpeedChanged>(_onSpeedChanged);
+        on<ReverseTranslationListeningEnded>((event, emit) {
+      if (state.isListening) {
+        emit(state.copyWith(listeningStatus: ReverseListeningStatus.idle));
+      }
+    });
     on<ReverseTranslationReplayRequested>(_onReplayRequested);
     on<ReverseTranslationSpeakRequested>(_onSpeakRequested);
     on<ReverseTranslationSpeakingChanged>(_onSpeakingChanged);
@@ -28,6 +35,7 @@ class ReverseTranslationBloc
   }
 
   final SpeechRecognitionRepository _repository;
+  final SettingsRepository _settings;
   final FlutterTts _tts;
   StreamSubscription<SpeechRecognitionResult>? _subscription;
 
@@ -75,10 +83,12 @@ class ReverseTranslationBloc
         liveText: '',
       ),
     );
-    _subscription = _repository.startListening().listen(
-          (result) => add(ReverseTranslationSpeechResultReceived(result)),
-        );
-  }
+        _subscription = _repository.startListening().listen(
+      (result) => add(ReverseTranslationSpeechResultReceived(result)),
+      onDone: () {
+        if (!isClosed) add(const ReverseTranslationListeningEnded());
+      },
+    );}
 
   void _onSpeechResultReceived(
     ReverseTranslationSpeechResultReceived event,
@@ -123,6 +133,9 @@ class ReverseTranslationBloc
     if (text.isEmpty) return;
 
     try {
+      // تطبيق سرعة النطق من الإعدادات (1.0 = العادية → 0.45 لمحرك TTS)
+      final settings = await _settings.getSettings();
+      await _tts.setSpeechRate((0.45 * settings.speechRate).clamp(0.1, 1.0));
       await _tts.stop();
       await _tts.speak(text);
     } catch (_) {

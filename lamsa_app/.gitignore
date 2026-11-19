@@ -42,3 +42,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local build outputs / backups
+/android/build/
+/android/.kotlin/
+/android_backup/
+*.code-workspace

@@ -9,7 +9,7 @@ class HistoryTile extends StatelessWidget {
   const HistoryTile({super.key, required this.item, required this.onToggleFavorite});
 
   bool get _isSign => item.type == TranslationType.signToText;
-
+  Color get _accent => _isSign ? HistoryColors.cyan : const Color(0xFFF59E0B);
   @override
   Widget build(BuildContext context) {
     final direction = _isSign ? 'إشارة ⬅ نص' : 'صوت ⬅ إشارة';
@@ -17,16 +17,19 @@ class HistoryTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          Container(
+                    Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: HistoryColors.cyan,
+              color: _accent.withAlpha(38),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: HistoryColors.cyan),
+              border: Border.all(color: _accent.withAlpha(120)),
             ),
-            child: Icon(_isSign ? Icons.photo_camera_outlined : Icons.mic_none_rounded,
-                color: HistoryColors.cyan, size: 20),
+            child: Icon(
+              _isSign ? Icons.photo_camera_outlined : Icons.mic_none_rounded,
+              color: _accent,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

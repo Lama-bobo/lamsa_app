@@ -7,16 +7,18 @@ import 'package:lamsa_app/features/live_translation/domain/entities/hand_landmar
 import 'package:lamsa_app/features/live_translation/domain/entities/tracking_frame.dart';
 import 'package:lamsa_app/features/live_translation/domain/repositories/hand_tracking_repository.dart';
 import 'package:vibration/vibration.dart';
-
+import 'package:lamsa_app/features/settings/domain/repositories/settings_repository.dart';
 part 'live_translation_event.dart';
 part 'live_translation_state.dart';
 
 class LiveTranslationBloc
     extends Bloc<LiveTranslationEvent, LiveTranslationState> {
-  LiveTranslationBloc({
+   LiveTranslationBloc({
     required HandTrackingRepository repository,
+    required SettingsRepository settings,
     FlutterTts? tts,
   })  : _repository = repository,
+        _settings = settings,
         _tts = tts ?? FlutterTts(),
         super(const LiveTranslationState()) {
     on<LiveTranslationStarted>(_onStarted);
@@ -30,6 +32,7 @@ class LiveTranslationBloc
   }
 
   final HandTrackingRepository _repository;
+    final SettingsRepository _settings;
   final FlutterTts _tts;
   StreamSubscription<TrackingFrame>? _subscription;
 
@@ -106,7 +109,9 @@ class LiveTranslationBloc
     final text = state.translatedText.trim();
     if (text.isEmpty) return;
 
-    try {
+       try {
+      final s = await _settings.getSettings();
+      await _tts.setSpeechRate((0.5 * s.speechRate).clamp(0.1, 1.0));
       await _tts.stop();
       await _tts.speak(text);
     } catch (_) {
@@ -135,8 +140,10 @@ class LiveTranslationBloc
     _startListening();
   }
 
-  Future<void> _vibrateOnRecognition() async {
+   Future<void> _vibrateOnRecognition() async {
     try {
+      final s = await _settings.getSettings();
+      if (!s.hapticEnabled) return;
       final hasVibrator = await Vibration.hasVibrator();
       if (hasVibrator == true) {
         await Vibration.vibrate(duration: 40);

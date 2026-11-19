@@ -56,7 +56,13 @@ class HistoryLocalDataSource {
   }
 
   /// مسح السجل بالكامل
-  Future<void> clearAll() => _box.clear();
+   Future<void> clearAll() async {
+    final ids = _box.values
+        .where((m) => !m.isFavorite)
+        .map((m) => m.id)
+        .toList();
+    await _box.deleteAll(ids);
+  }
 
   /// بيانات تجريبية أول تشغيل فقط (احذفيها لاحقاً)
   Future<void> seedIfEmpty() async {

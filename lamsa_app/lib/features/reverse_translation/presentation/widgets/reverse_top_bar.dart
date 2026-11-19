@@ -44,9 +44,9 @@ class ReverseTopBar extends StatelessWidget {
             label: 'مساعدة الوصول الشامل',
             child: GestureDetector(
               onTap: onAccessibilityTap,
-              child: GlassContainer(
+              child: const GlassContainer(
                 borderRadius: 16,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 44,
                   height: 44,
                   child: Icon(

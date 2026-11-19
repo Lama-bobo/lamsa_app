@@ -31,7 +31,7 @@ class SettingsPage extends StatelessWidget {
           builder: (context, state) {
             final s = state.settings;
             return ListView(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, AppDimens.bottomNavReservedSpace),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, AppDimens.bottomNavReservedSpace),
               children: [
                 _header(),
                 const SizedBox(height: 16),

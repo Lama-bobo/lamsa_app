@@ -47,7 +47,7 @@ class EmergencyCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration:
-                    BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                 child: const Icon(Icons.volume_up_rounded, size: 16),
               ),
             ),

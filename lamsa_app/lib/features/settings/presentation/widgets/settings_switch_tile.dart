@@ -30,7 +30,7 @@ class SettingsSwitchTile extends StatelessWidget {
            trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: Colors.white,
+        activeThumbColor: Colors.white,
         activeTrackColor: AppColors.cyan,
         inactiveThumbColor: Colors.white,
         inactiveTrackColor: const Color(0xFF2A3550),

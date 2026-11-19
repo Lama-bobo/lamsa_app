@@ -5,7 +5,6 @@ import 'package:lamsa_app/features/history/presentation/pages/history_page.dart'
 import 'package:lamsa_app/features/home/presentation/cubit/home_nav_cubit.dart';
 
 import 'package:lamsa_app/features/settings/presentation/pages/settings_page.dart';
-import 'package:lamsa_app/features/home/screens/placeholder_tab_screen.dart';
 import 'package:lamsa_app/features/home/widgets/lamsa_bottom_nav_bar.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/screens/live_translation_screen.dart';
 import 'package:lamsa_app/features/reverse_translation/presentation/screens/reverse_translation_screen.dart';

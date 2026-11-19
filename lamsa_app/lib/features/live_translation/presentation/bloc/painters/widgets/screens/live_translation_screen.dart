@@ -10,12 +10,26 @@ import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/w
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/live_top_bar.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/translation_card.dart';
 import 'package:lamsa_app/core/constants/app_dimens.dart';
+import 'package:lamsa_app/features/history/domain/entities/history_item.dart';
+import 'package:lamsa_app/features/history/presentation/bloc/history_bloc.dart';
 class LiveTranslationScreen extends StatelessWidget {
   const LiveTranslationScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+        return BlocListener<LiveTranslationBloc, LiveTranslationState>(
+      listenWhen: (prev, curr) =>
+          prev.translatedText != curr.translatedText &&
+          curr.translatedText.trim().isNotEmpty,
+      listener: (context, state) {
+        context.read<HistoryBloc>().add(
+              HistoryItemAdded(
+                text: state.translatedText,
+                type: TranslationType.signToText,
+              ),
+            );
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
         fit: StackFit.expand,
@@ -64,12 +78,12 @@ class LiveTranslationScreen extends StatelessWidget {
               ],
             ),
           ),
-        ],
+              ],
+      ),
       ),
     );
   }
 }
-
 class _ScrimOverlay extends StatelessWidget {
   const _ScrimOverlay();
 
