@@ -11,6 +11,11 @@ final class LiveTranslationStarted extends LiveTranslationEvent {
   const LiveTranslationStarted();
 }
 
+/// إيقاف التتبع (مثلاً عند مغادرة الشاشة) لتحرير الكاميرا.
+final class LiveTranslationStopped extends LiveTranslationEvent {
+  const LiveTranslationStopped();
+}
+
 final class LiveTranslationFrameReceived extends LiveTranslationEvent {
   const LiveTranslationFrameReceived(this.frame);
 

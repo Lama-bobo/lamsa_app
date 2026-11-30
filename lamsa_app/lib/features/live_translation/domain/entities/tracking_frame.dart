@@ -8,6 +8,7 @@ class TrackingFrame extends Equatable {
     required this.handDetected,
     required this.confidence,
     this.recognizedPhrase,
+    this.sourceAspectRatio,
   });
 
   final List<HandLandmark> landmarks;
@@ -15,7 +16,17 @@ class TrackingFrame extends Equatable {
   final double confidence;
   final String? recognizedPhrase;
 
+  /// نسبة عرض/ارتفاع صورة الكاميرا (بالوضع الرأسي) التي تنتمي لها الإحداثيات.
+  /// null = الإحداثيات مُطبَّعة مباشرةً على الشاشة (كما في المحاكاة).
+  /// تُستخدم لمطابقة الرسم مع معاينة الكاميرا المعروضة بـ BoxFit.cover.
+  final double? sourceAspectRatio;
+
   @override
-  List<Object?> get props =>
-      [landmarks, handDetected, confidence, recognizedPhrase];
+  List<Object?> get props => [
+        landmarks,
+        handDetected,
+        confidence,
+        recognizedPhrase,
+        sourceAspectRatio,
+      ];
 }

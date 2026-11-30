@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +22,9 @@ import 'package:lamsa_app/features/history/data/data/repositories/history_reposi
 import 'package:lamsa_app/features/history/domain/usecases/history_usecases.dart';
 import 'package:lamsa_app/features/history/presentation/bloc/history_bloc.dart';
 import 'package:lamsa_app/features/home/screens/home_shell_screen.dart';
+import 'package:lamsa_app/features/live_translation/data/repositories/camera_hand_tracking_repository.dart';
 import 'package:lamsa_app/features/live_translation/data/repositories/mock_hand_tracking_repository.dart';
+import 'package:lamsa_app/features/live_translation/domain/repositories/hand_tracking_repository.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/live_translation_bloc.dart';
 import 'package:lamsa_app/features/reverse_translation/data/repositories/stt_speech_recognition_repository.dart';
 import 'package:lamsa_app/features/reverse_translation/presentation/bloc/reverse_translation_bloc.dart';
@@ -89,6 +93,12 @@ class LamsaApp extends StatelessWidget {
       providers: [
         // ===== خدمات الصوت =====
         RepositoryProvider<TtsService>(create: (_) => FlutterTtsService()),
+        // ===== تتبع اليد: MediaPipe حقيقي على أندرويد، ومحاكاة على غيره =====
+        RepositoryProvider<HandTrackingRepository>(
+          create: (_) => Platform.isAndroid
+              ? CameraHandTrackingRepository()
+              : const MockHandTrackingRepository(),
+        ),
         RepositoryProvider<SttService>(create: (_) => SpeechToTextServiceImpl()),
         RepositoryProvider<SpeakText>(
           create: (ctx) => SpeakText(
@@ -100,10 +110,10 @@ class LamsaApp extends StatelessWidget {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (_) => LiveTranslationBloc(
-              repository: const MockHandTrackingRepository(),
+            create: (ctx) => LiveTranslationBloc(
+              repository: ctx.read<HandTrackingRepository>(),
               settings: settingsRepo,
-            )..add(const LiveTranslationStarted()),
+            ),
           ),
           // ===== الترجمة الصوتية: الميكروفون الحقيقي =====
           BlocProvider(

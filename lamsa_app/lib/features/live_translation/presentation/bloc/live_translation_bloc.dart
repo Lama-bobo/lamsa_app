@@ -22,6 +22,7 @@ class LiveTranslationBloc
         _tts = tts ?? FlutterTts(),
         super(const LiveTranslationState()) {
     on<LiveTranslationStarted>(_onStarted);
+    on<LiveTranslationStopped>(_onStopped);
     on<LiveTranslationFrameReceived>(_onFrameReceived);
     on<LiveTranslationTextCleared>(_onTextCleared);
     on<LiveTranslationSpeakRequested>(_onSpeakRequested);
@@ -32,7 +33,7 @@ class LiveTranslationBloc
   }
 
   final HandTrackingRepository _repository;
-    final SettingsRepository _settings;
+  final SettingsRepository _settings;
   final FlutterTts _tts;
   StreamSubscription<TrackingFrame>? _subscription;
 
@@ -69,8 +70,22 @@ class LiveTranslationBloc
     LiveTranslationStarted event,
     Emitter<LiveTranslationState> emit,
   ) {
+    if (state.status == LiveTranslationStatus.running) return;
     _startListening();
     emit(state.copyWith(status: LiveTranslationStatus.running));
+  }
+
+  Future<void> _onStopped(
+    LiveTranslationStopped event,
+    Emitter<LiveTranslationState> emit,
+  ) async {
+    await _subscription?.cancel();
+    _subscription = null;
+    emit(state.copyWith(
+      status: LiveTranslationStatus.initial,
+      landmarks: const [],
+      handDetected: false,
+    ));
   }
 
   void _onFrameReceived(
@@ -90,6 +105,7 @@ class LiveTranslationBloc
         landmarks: frame.landmarks,
         handDetected: frame.handDetected,
         confidence: frame.confidence,
+        sourceAspectRatio: frame.sourceAspectRatio,
         translatedText: hasNewPhrase ? phrase : state.translatedText,
       ),
     );

@@ -5,10 +5,14 @@ import 'package:lamsa_app/features/live_translation/domain/entities/hand_landmar
 class HandSkeletonPainter extends CustomPainter {
   HandSkeletonPainter({
     required this.landmarks,
+    this.sourceAspectRatio,
     this.color = AppColors.cyan,
   });
 
   final List<HandLandmark> landmarks;
+
+  /// نسبة عرض/ارتفاع صورة الكاميرا؛ عند توفرها نطابق قصّ BoxFit.cover للمعاينة.
+  final double? sourceAspectRatio;
   final Color color;
 
   static const int expectedLandmarkCount = 21;
@@ -27,8 +31,10 @@ class HandSkeletonPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (landmarks.length != expectedLandmarkCount) return;
 
+    final rect = _coverRect(size);
     final points = <Offset>[
-      for (final l in landmarks) Offset(l.x * size.width, l.y * size.height),
+      for (final l in landmarks)
+        Offset(rect.left + l.x * rect.width, rect.top + l.y * rect.height),
     ];
 
     final glowLinePaint = Paint()
@@ -63,9 +69,22 @@ class HandSkeletonPainter extends CustomPainter {
     }
   }
 
+  /// المستطيل الذي تشغله صورة الكاميرا بعد BoxFit.cover (قد يتجاوز الشاشة).
+  Rect _coverRect(Size size) {
+    final aspect = sourceAspectRatio;
+    if (aspect == null || aspect <= 0) return Offset.zero & size;
+    if (size.width / size.height > aspect) {
+      final h = size.width / aspect;
+      return Rect.fromLTWH(0, (size.height - h) / 2, size.width, h);
+    }
+    final w = size.height * aspect;
+    return Rect.fromLTWH((size.width - w) / 2, 0, w, size.height);
+  }
+
   @override
   bool shouldRepaint(covariant HandSkeletonPainter oldDelegate) {
     return !identical(oldDelegate.landmarks, landmarks) ||
+        oldDelegate.sourceAspectRatio != sourceAspectRatio ||
         oldDelegate.color != color;
   }
 }

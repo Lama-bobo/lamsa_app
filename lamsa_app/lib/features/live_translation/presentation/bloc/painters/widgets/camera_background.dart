@@ -1,11 +1,18 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
 
 /// معاينة الكاميرا بملء الشاشة، مع خلفية بديلة إذا لم تتوفر كاميرا (محاكي/رفض الإذن).
+///
+/// إذا مُرِّر [controller] (من مستودع التتبع الحقيقي) تعرضه فقط دون إدارة الكاميرا؛
+/// وإلا تفتح الكاميرا بنفسها للعرض فقط (وضع المحاكاة).
 class CameraBackground extends StatefulWidget {
-  const CameraBackground({super.key});
+  const CameraBackground({super.key, this.controller, this.failed});
+
+  final ValueListenable<CameraController?>? controller;
+  final ValueListenable<bool>? failed;
 
   @override
   State<CameraBackground> createState() => _CameraBackgroundState();
@@ -16,9 +23,12 @@ class _CameraBackgroundState extends State<CameraBackground>
   CameraController? _controller;
   bool _initFailed = false;
 
+  bool get _external => widget.controller != null;
+
   @override
   void initState() {
     super.initState();
+    if (_external) return;
     WidgetsBinding.instance.addObserver(this);
     _initializeCamera();
   }
@@ -79,13 +89,26 @@ class _CameraBackgroundState extends State<CameraBackground>
 
   @override
   Widget build(BuildContext context) {
-    final controller = _controller;
+    final external = widget.controller;
+    if (external != null) {
+      return ValueListenableBuilder<CameraController?>(
+        valueListenable: external,
+        builder: (context, controller, _) => ValueListenableBuilder<bool>(
+          valueListenable: widget.failed ?? const AlwaysStoppedAnimation<bool>(false),
+          builder: (context, failed, _) => _buildPreview(controller, failed),
+        ),
+      );
+    }
+    return _buildPreview(_controller, _initFailed);
+  }
+
+  Widget _buildPreview(CameraController? controller, bool failed) {
     final previewSize = controller?.value.previewSize;
 
     if (controller == null ||
         !controller.value.isInitialized ||
         previewSize == null) {
-      return _FallbackBackground(failed: _initFailed);
+      return _FallbackBackground(failed: failed);
     }
 
     // previewSize بوضع أفقي؛ نبدّل العرض والارتفاع للوضع الرأسي مع BoxFit.cover.

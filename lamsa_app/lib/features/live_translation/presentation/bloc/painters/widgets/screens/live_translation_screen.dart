@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
-import 'package:lamsa_app/features/live_translation/domain/entities/hand_landmark.dart';
+import 'package:lamsa_app/features/live_translation/data/repositories/camera_hand_tracking_repository.dart';
+import 'package:lamsa_app/features/live_translation/domain/repositories/hand_tracking_repository.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/live_translation_bloc.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/hand_skeleton_painter.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/camera_background.dart';
@@ -12,11 +13,34 @@ import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/w
 import 'package:lamsa_app/core/constants/app_dimens.dart';
 import 'package:lamsa_app/features/history/domain/entities/history_item.dart';
 import 'package:lamsa_app/features/history/presentation/bloc/history_bloc.dart';
-class LiveTranslationScreen extends StatelessWidget {
+class LiveTranslationScreen extends StatefulWidget {
   const LiveTranslationScreen({super.key});
 
   @override
+  State<LiveTranslationScreen> createState() => _LiveTranslationScreenState();
+}
+
+class _LiveTranslationScreenState extends State<LiveTranslationScreen> {
+  late final LiveTranslationBloc _bloc;
+
+  @override
+  void initState() {
+    super.initState();
+    // الكاميرا والتتبع يعملان فقط ما دامت الشاشة ظاهرة.
+    _bloc = context.read<LiveTranslationBloc>()
+      ..add(const LiveTranslationStarted());
+  }
+
+  @override
+  void dispose() {
+    _bloc.add(const LiveTranslationStopped());
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final repo = context.read<HandTrackingRepository>();
+    final cameraRepo = repo is CameraHandTrackingRepository ? repo : null;
         return BlocListener<LiveTranslationBloc, LiveTranslationState>(
       listenWhen: (prev, curr) =>
           prev.translatedText != curr.translatedText &&
@@ -34,16 +58,23 @@ class LiveTranslationScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const CameraBackground(),
+          CameraBackground(
+            controller: cameraRepo?.controller,
+            failed: cameraRepo?.failed,
+          ),
           const _ScrimOverlay(),
-          BlocSelector<LiveTranslationBloc, LiveTranslationState,
-              List<HandLandmark>>(
-            selector: (state) => state.landmarks,
-            builder: (context, landmarks) {
+          BlocBuilder<LiveTranslationBloc, LiveTranslationState>(
+            buildWhen: (p, c) =>
+                !identical(p.landmarks, c.landmarks) ||
+                p.sourceAspectRatio != c.sourceAspectRatio,
+            builder: (context, state) {
               return RepaintBoundary(
                 child: CustomPaint(
                   size: Size.infinite,
-                  painter: HandSkeletonPainter(landmarks: landmarks),
+                  painter: HandSkeletonPainter(
+                    landmarks: state.landmarks,
+                    sourceAspectRatio: state.sourceAspectRatio,
+                  ),
                 ),
               );
             },

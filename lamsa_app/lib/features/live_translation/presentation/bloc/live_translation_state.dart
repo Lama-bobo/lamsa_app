@@ -10,6 +10,7 @@ final class LiveTranslationState extends Equatable {
     this.translatedText = '',
     this.confidence = 0,
     this.isSpeaking = false,
+    this.sourceAspectRatio,
   });
 
   final LiveTranslationStatus status;
@@ -18,6 +19,7 @@ final class LiveTranslationState extends Equatable {
   final String translatedText;
   final double confidence;
   final bool isSpeaking;
+  final double? sourceAspectRatio;
 
   LiveTranslationState copyWith({
     LiveTranslationStatus? status,
@@ -26,6 +28,7 @@ final class LiveTranslationState extends Equatable {
     String? translatedText,
     double? confidence,
     bool? isSpeaking,
+    double? sourceAspectRatio,
   }) {
     return LiveTranslationState(
       status: status ?? this.status,
@@ -34,6 +37,7 @@ final class LiveTranslationState extends Equatable {
       translatedText: translatedText ?? this.translatedText,
       confidence: confidence ?? this.confidence,
       isSpeaking: isSpeaking ?? this.isSpeaking,
+      sourceAspectRatio: sourceAspectRatio ?? this.sourceAspectRatio,
     );
   }
 
@@ -45,5 +49,6 @@ final class LiveTranslationState extends Equatable {
         translatedText,
         confidence,
         isSpeaking,
+        sourceAspectRatio,
       ];
 }
