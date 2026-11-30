@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 
 /// أنيميشن بديل (Placeholder) لحركة الإشارة: يد متوهجة مع أقواس دوّارة.
 /// عند اكتمال ربط فيديو/نموذج ثلاثي الأبعاد حقيقي، استبدلي هذا الودجت فقط.
@@ -76,14 +76,14 @@ class _AnimatedSignHandState extends State<AnimatedSignHand>
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppColors.orange.withAlpha(60),
+                  AppPalette.orange.withAlpha(60),
                   Colors.transparent,
                 ],
               ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.back_hand_rounded,
-              color: AppColors.orange,
+              color: AppPalette.orange,
               size: 56,
             ),
           ),
@@ -105,7 +105,7 @@ class _OrbitArcsPainter extends CustomPainter {
     void drawArc(double radius, double sweep, double widthFactor, double offset) {
       final rect = Rect.fromCircle(center: center, radius: radius);
       final paint = Paint()
-        ..color = AppColors.cyan.withAlpha(160)
+        ..color = AppPalette.cyan.withAlpha(160)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round

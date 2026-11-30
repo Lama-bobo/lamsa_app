@@ -1,7 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
@@ -10,16 +10,17 @@ class GlassContainer extends StatelessWidget {
     this.borderRadius = 24,
     this.padding = EdgeInsets.zero,
     this.blurSigma = 18,
-    this.fillColor = AppColors.glassFill,
-    this.borderColor = AppColors.glassBorder,
+    this.fillColor,
+    this.borderColor,
   });
 
   final Widget child;
   final double borderRadius;
   final EdgeInsetsGeometry padding;
   final double blurSigma;
-  final Color fillColor;
-  final Color borderColor;
+  /// null = لون الوضع الحالي (داكن/فاتح).
+  final Color? fillColor;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +32,9 @@ class GlassContainer extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: fillColor,
+            color: fillColor ?? AppPalette.glassFill,
             borderRadius: radius,
-            border: Border.all(color: borderColor),
+            border: Border.all(color: borderColor ?? AppPalette.glassBorder),
           ),
           child: child,
         ),

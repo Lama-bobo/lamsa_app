@@ -24,6 +24,8 @@ class LiveTopBar extends StatelessWidget {
           const _PulsingDot(),
           const Spacer(),
           GlassContainer(
+      fillColor: AppColors.glassFill,
+      borderColor: AppColors.glassBorder,
             borderRadius: 16,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Row(

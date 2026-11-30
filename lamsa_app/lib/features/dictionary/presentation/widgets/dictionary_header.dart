@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/glass_container.dart';
 
 class DictionaryHeader extends StatelessWidget {
@@ -24,7 +24,7 @@ class DictionaryHeader extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.cyan,
+                    color: AppPalette.cyan,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -33,7 +33,7 @@ class DictionaryHeader extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: AppPalette.textPrimary,
                   ),
                 ),
               ],
@@ -50,14 +50,14 @@ class DictionaryHeader extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.cyan,
+                    color: AppPalette.cyan,
                   ),
                 ),
                 Text(
                   'إشارة',
                   style: GoogleFonts.cairo(
                     fontSize: 10,
-                    color: AppColors.textSecondary,
+                    color: AppPalette.textSecondary,
                   ),
                 ),
               ],

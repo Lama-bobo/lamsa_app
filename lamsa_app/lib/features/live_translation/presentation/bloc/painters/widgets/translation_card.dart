@@ -21,6 +21,8 @@ class TranslationCard extends StatelessWidget {
     final isEmpty = text.isEmpty;
 
     return GlassContainer(
+      fillColor: AppColors.glassFill,
+      borderColor: AppColors.glassBorder,
       borderRadius: 28,
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -57,22 +59,29 @@ class TranslationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: AlignmentDirectional.centerStart,
-              children: [...previous, if (current != null) current],
-            ),
-            child: Text(
-              isEmpty ? 'أظهر يدك أمام الكاميرا لبدء الترجمة…' : text,
-              key: ValueKey<String>(text),
-              style: GoogleFonts.cairo(
-                fontSize: isEmpty ? 16 : 28,
-                fontWeight: isEmpty ? FontWeight.w500 : FontWeight.w800,
-                color: isEmpty
-                    ? AppColors.textSecondary
-                    : AppColors.textPrimary,
-                height: 1.4,
+          ConstrainedBox(
+            // الجملة الطويلة تتمرّر ويبقى آخرها ظاهراً.
+            constraints: const BoxConstraints(maxHeight: 130),
+            child: SingleChildScrollView(
+              reverse: true,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [...previous, if (current != null) current],
+                ),
+                child: Text(
+                  isEmpty ? 'أظهر يدك أمام الكاميرا لبدء الترجمة…' : text,
+                  key: ValueKey<String>(text),
+                  style: GoogleFonts.cairo(
+                    fontSize: isEmpty ? 16 : 28,
+                    fontWeight: isEmpty ? FontWeight.w500 : FontWeight.w800,
+                    color: isEmpty
+                        ? AppColors.textSecondary
+                        : AppColors.textPrimary,
+                    height: 1.4,
+                  ),
+                ),
               ),
             ),
           ),

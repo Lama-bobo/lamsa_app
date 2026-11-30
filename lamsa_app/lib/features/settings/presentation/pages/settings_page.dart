@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/core/constants/app_dimens.dart';
 import '../bloc/settings_bloc.dart';
 import '../theme/settings_colors.dart';
+import 'personal_settings_page.dart';
 import '../widgets/privacy_banner.dart';
 import '../widgets/settings_section_title.dart';
 import '../widgets/settings_slider_tile.dart';
@@ -19,11 +20,11 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<SettingsBloc>();
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.background, AppColors.backgroundDeep],
+          colors: [AppPalette.background, AppPalette.backgroundDeep],
         ),
       ),
       child: SafeArea(
@@ -31,6 +32,7 @@ class SettingsPage extends StatelessWidget {
           builder: (context, state) {
             final s = state.settings;
             return ListView(
+              key: const PageStorageKey('settings_list'),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, AppDimens.bottomNavReservedSpace),
               children: [
                 _header(),
@@ -44,17 +46,21 @@ class SettingsPage extends StatelessWidget {
                       height: 44,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.cyan,
+                        color: AppPalette.cyan,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Text('ش',
+                      child: Text(s.userName.isEmpty ? 'ش' : s.userName.characters.first,
                           style: GoogleFonts.cairo(
-                              fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.backgroundDeep)),
+                              fontSize: 22, fontWeight: FontWeight.w800, color: AppPalette.onAccent)),
                     ),
-                    title: 'إعداداتك الشخصية',
+                    title: s.userName.isEmpty ? 'إعداداتك الشخصية' : s.userName,
                     subtitle: 'خصص لمسة حسب احتياجاتك',
-                    trailing: const Icon(Icons.chevron_left_rounded, color: SettingsColors.muted),
-                    onTap: () {/* TODO: افتحي صفحة الإعدادات الشخصية */},
+                    trailing: Icon(Icons.chevron_left_rounded, color: SettingsColors.muted),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PersonalSettingsPage(),
+                      ),
+                    ),
                   ),
                 ),
 
@@ -99,7 +105,7 @@ class SettingsPage extends StatelessWidget {
                       _divider(),
                       SettingsSwitchTile(
                         icon: Icons.settings_outlined,
-                        iconColor: AppColors.cyan,
+                        iconColor: AppPalette.cyan,
                         title: 'الوضع الداكن',
                         subtitle: 'مريح للعين في الإضاءة الخافتة',
                         value: s.darkMode,
@@ -130,10 +136,10 @@ class SettingsPage extends StatelessWidget {
             children: [
               Text('تجربة تناسبك',
                   style: GoogleFonts.cairo(
-                      fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.cyan)),
+                      fontSize: 12, fontWeight: FontWeight.w600, color: AppPalette.cyan)),
               Text('الإعدادات والوصول',
                   style: GoogleFonts.cairo(
-                      fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      fontSize: 26, fontWeight: FontWeight.w800, color: AppPalette.textPrimary)),
             ],
           ),
         ),
@@ -141,11 +147,11 @@ class SettingsPage extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: AppColors.cyan,
+            color: AppPalette.cyan,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cyan),
+            border: Border.all(color: AppPalette.cyan),
           ),
-          child: const Icon(Icons.accessibility_new_rounded, color: AppColors.cyan, size: 22),
+          child: Icon(Icons.accessibility_new_rounded, color: AppPalette.cyan, size: 22),
         ),
       ],
     );
@@ -160,7 +166,7 @@ class SettingsPage extends StatelessWidget {
         child: child,
       );
 
-  Widget _divider() => const Divider(height: 1, color: SettingsColors.border);
+  Widget _divider() => Divider(height: 1, color: SettingsColors.border);
 
   Widget _version() {
     return Row(
@@ -174,7 +180,7 @@ class SettingsPage extends StatelessWidget {
               color: SettingsColors.surfaceLight, borderRadius: BorderRadius.circular(6)),
           child: Text('ل',
               style: GoogleFonts.cairo(
-                  fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.cyan)),
+                  fontSize: 11, fontWeight: FontWeight.w800, color: AppPalette.cyan)),
         ),
         const SizedBox(width: 8),
         Text('لمسة - الإصدار 2.4.0',

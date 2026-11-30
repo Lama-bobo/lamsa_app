@@ -52,7 +52,7 @@ class HistorySegmentedTabs extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: active ? Colors.white : HistoryColors.textMuted)),
+                      color: active ? HistoryColors.textStrong : HistoryColors.textMuted)),
               if (badge != null) ...[
                 const SizedBox(width: 6),
                 Container(
@@ -60,7 +60,7 @@ class HistorySegmentedTabs extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: HistoryColors.surfaceLight, borderRadius: BorderRadius.circular(8)),
                   child: Text('$badge',
-                      style: const TextStyle(fontSize: 11, color: HistoryColors.textMuted)),
+                      style: TextStyle(fontSize: 11, color: HistoryColors.textMuted)),
                 ),
               ],
             ],

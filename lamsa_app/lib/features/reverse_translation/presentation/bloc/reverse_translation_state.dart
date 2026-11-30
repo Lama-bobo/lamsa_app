@@ -17,6 +17,7 @@ class ReverseTranslationState extends Equatable {
     this.speed = PlaybackSpeed.normal,
     this.replayTick = 0,
     this.isSpeaking = false,
+    this.resultCount = 0,
   });
 
   final ReverseListeningStatus listeningStatus;
@@ -25,6 +26,9 @@ class ReverseTranslationState extends Equatable {
   final PlaybackSpeed speed;
   final int replayTick;
   final bool isSpeaking;
+
+  /// يزيد مع كل نتيجة جديدة، ليُسجَّل تكرار نفس النص أيضاً.
+  final int resultCount;
 
   bool get isListening => listeningStatus == ReverseListeningStatus.listening;
 
@@ -38,6 +42,7 @@ class ReverseTranslationState extends Equatable {
     PlaybackSpeed? speed,
     int? replayTick,
     bool? isSpeaking,
+    int? resultCount,
   }) {
     return ReverseTranslationState(
       listeningStatus: listeningStatus ?? this.listeningStatus,
@@ -46,6 +51,7 @@ class ReverseTranslationState extends Equatable {
       speed: speed ?? this.speed,
       replayTick: replayTick ?? this.replayTick,
       isSpeaking: isSpeaking ?? this.isSpeaking,
+      resultCount: resultCount ?? this.resultCount,
     );
   }
 
@@ -56,6 +62,7 @@ class ReverseTranslationState extends Equatable {
         recognizedText,
         speed,
         replayTick,
+        resultCount,
         isSpeaking,
       ];
 }

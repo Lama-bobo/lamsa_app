@@ -59,9 +59,9 @@ class _HistoryPageState extends State<HistoryPage> {
       child: Scaffold(
         backgroundColor: HistoryColors.bg,
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF0B2A3A), HistoryColors.bg],
+              colors: [HistoryColors.gradientTop, HistoryColors.bg],
               begin: Alignment.topCenter,
               end: Alignment.center,
             ),
@@ -99,7 +99,7 @@ class _HistoryPageState extends State<HistoryPage> {
                               fontSize: 16, fontWeight: FontWeight.w800)),
                       const Spacer(),
                       Text('${items.length} عبارات',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 11, color: HistoryColors.textMuted)),
                     ]),
                     const SizedBox(height: 10),
@@ -119,11 +119,11 @@ class _HistoryPageState extends State<HistoryPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          const Expanded(
+          Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('وصول سريع',
                   style: TextStyle(fontSize: 11, color: HistoryColors.textMuted)),
-              Text('عبارات الطوارئ',
+              const Text('عبارات الطوارئ',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             ]),
           ),
@@ -131,10 +131,10 @@ class _HistoryPageState extends State<HistoryPage> {
             Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                     color: HistoryColors.cyan, shape: BoxShape.circle)),
             const SizedBox(width: 5),
-            const Text('جاهز للنطق',
+            Text('جاهز للنطق',
                 style: TextStyle(fontSize: 11, color: HistoryColors.cyan)),
           ]),
         ]),
@@ -173,8 +173,8 @@ class _HistoryPageState extends State<HistoryPage> {
           child: Center(child: CircularProgressIndicator()));
     }
     if (items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
+      return Padding(
+        padding: const EdgeInsets.all(32),
         child: Center(
             child: Text('لا توجد عبارات بعد',
                 style: TextStyle(color: HistoryColors.textMuted))),
@@ -189,7 +189,7 @@ class _HistoryPageState extends State<HistoryPage> {
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: HistoryColors.border),
+            if (i > 0) Divider(height: 1, color: HistoryColors.border),
             HistoryTile(
               key: ValueKey(items[i].id),
               item: items[i],

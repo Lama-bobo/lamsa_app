@@ -19,10 +19,13 @@ class RecognizedGesture {
 /// يعمل على نقاط MediaPipe الـ21. يُطلق الإيماءة فقط إذا ثبتت عدة إطارات
 /// متتالية، ولا يكررها حتى تتغير الإيماءة أو تختفي اليد.
 class GestureRecognizer {
-  GestureRecognizer({this.stableFrames = 8});
+  GestureRecognizer({this.stableFrames = 8, this.lostFrames = 5});
 
   /// عدد الإطارات المتتالية المطلوبة لاعتماد الإيماءة (~0.5 ثانية عند 15 إطار/ث).
   final int stableFrames;
+
+  /// عدد الإطارات بلا يد قبل السماح بتكرار نفس الإيماءة.
+  final int lostFrames;
 
   String? _candidate;
   int _candidateCount = 0;
@@ -43,6 +46,15 @@ class GestureRecognizer {
     _candidate = null;
     _candidateCount = 0;
     _lastEmitted = null;
+    _lostCount = 0;
+  }
+
+  int _lostCount = 0;
+
+  /// إطار بلا يد. لا نعيد الضبط إلا بعد [lostFrames] إطارات متتالية، حتى لا
+  /// تتكرر الكلمة في الجملة بسبب وميض لحظي في الاكتشاف.
+  void handLost() {
+    if (++_lostCount >= lostFrames) reset();
   }
 
   /// يعالج إطاراً واحداً ويعيد إيماءة جديدة فقط عند ثباتها لأول مرة.
@@ -56,6 +68,7 @@ class GestureRecognizer {
       reset();
       return null;
     }
+    _lostCount = 0;
 
     final id = classify(landmarks, aspectRatio: aspectRatio);
     if (id == null) {

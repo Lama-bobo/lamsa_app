@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/dictionary/domain/entities/sign_category.dart';
 
 class CategoryChipBar extends StatelessWidget {
@@ -32,10 +32,10 @@ class CategoryChipBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.cyan : AppColors.glassFill,
+                color: isSelected ? AppPalette.cyan : AppPalette.glassFill,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isSelected ? Colors.transparent : AppColors.glassBorder,
+                  color: isSelected ? Colors.transparent : AppPalette.glassBorder,
                 ),
               ),
               child: Text(
@@ -44,8 +44,8 @@ class CategoryChipBar extends StatelessWidget {
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: isSelected
-                      ? AppColors.backgroundDeep
-                      : AppColors.textSecondary,
+                      ? AppPalette.onAccent
+                      : AppPalette.textSecondary,
                 ),
               ),
             ),

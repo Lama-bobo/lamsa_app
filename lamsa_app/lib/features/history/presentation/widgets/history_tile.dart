@@ -9,7 +9,7 @@ class HistoryTile extends StatelessWidget {
   const HistoryTile({super.key, required this.item, required this.onToggleFavorite});
 
   bool get _isSign => item.type == TranslationType.signToText;
-  Color get _accent => _isSign ? HistoryColors.cyan : const Color(0xFFF59E0B);
+  Color get _accent => _isSign ? HistoryColors.cyan : HistoryColors.star;
   @override
   Widget build(BuildContext context) {
     final direction = _isSign ? 'إشارة ⬅ نص' : 'صوت ⬅ إشارة';
@@ -39,7 +39,7 @@ class HistoryTile extends StatelessWidget {
                 Text(item.text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text('$direction - ${formatArabicTime(item.createdAt)}',
-                    style: const TextStyle(fontSize: 10, color: HistoryColors.textMuted)),
+                    style: TextStyle(fontSize: 10, color: HistoryColors.textMuted)),
               ],
             ),
           ),

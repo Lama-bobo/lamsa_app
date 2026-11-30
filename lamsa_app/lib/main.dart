@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 // ===== الصوت =====
 import 'package:lamsa_app/core/speech/data/flutter_tts_service.dart';
 import 'package:lamsa_app/core/speech/data/speech_to_text_service_impl.dart';
@@ -15,6 +16,9 @@ import 'package:lamsa_app/core/speech/domain/services/tts_service.dart';
 import 'package:lamsa_app/core/speech/presentation/voice_input_cubit.dart';
 import 'package:lamsa_app/core/speech/usecases/speech_usecases.dart';
 import 'package:lamsa_app/features/dictionary/data/repositories/mock_sign_dictionary_repository.dart';
+import 'package:lamsa_app/features/dictionary/data/repositories/hive_sign_favorites_repository.dart';
+import 'package:lamsa_app/features/dictionary/domain/repositories/sign_favorites_repository.dart';
+import 'package:lamsa_app/features/settings/domain/entities/app_settings.dart';
 import 'package:lamsa_app/features/dictionary/presentation/bloc/dictionary_bloc.dart';
 import 'package:lamsa_app/features/history/data/data/datasources/history_local_datasource.dart';
 import 'package:lamsa_app/features/history/data/data/models/history_item_model.dart';
@@ -62,16 +66,30 @@ Future<void> main() async {
   final settingsRepo =
       SettingsRepositoryImpl(SettingsLocalDataSource(settingsBox));
 
-  runApp(LamsaApp(historyRepo: historyRepo, settingsRepo: settingsRepo));
+  final initialSettings = await settingsRepo.getSettings();
+
+  // مفضلة القاموس
+  final favoritesBox = await Hive.openBox(HiveSignFavoritesRepository.boxName);
+
+  runApp(LamsaApp(
+    historyRepo: historyRepo,
+    settingsRepo: settingsRepo,
+    initialSettings: initialSettings,
+    favoritesRepo: HiveSignFavoritesRepository(favoritesBox),
+  ));
 }
 
 class LamsaApp extends StatelessWidget {
   final HistoryRepositoryImpl historyRepo;
   final SettingsRepositoryImpl settingsRepo;
+  final AppSettings initialSettings;
+  final SignFavoritesRepository favoritesRepo;
   const LamsaApp({
     super.key,
     required this.historyRepo,
     required this.settingsRepo,
+    required this.initialSettings,
+    required this.favoritesRepo,
   });
 
   /// مفتاح ثابت: بيخلّي التطبيق يحافظ على حالته (التبويب والكاميرا...)
@@ -113,18 +131,20 @@ class LamsaApp extends StatelessWidget {
             create: (ctx) => LiveTranslationBloc(
               repository: ctx.read<HandTrackingRepository>(),
               settings: settingsRepo,
+              speakText: ctx.read<SpeakText>(),
             ),
           ),
           // ===== الترجمة الصوتية: الميكروفون الحقيقي =====
           BlocProvider(
             create: (ctx) => ReverseTranslationBloc(
               repository: SttSpeechRecognitionRepository(ctx.read<SttService>()),
-              settings: settingsRepo,
+              speakText: ctx.read<SpeakText>(),
             ),
           ),
           BlocProvider(
             create: (_) => DictionaryBloc(
               repository: const MockSignDictionaryRepository(),
+              favorites: favoritesRepo,
             )..add(const DictionaryStarted()),
           ),
           // ===== بلوك السجل =====
@@ -141,6 +161,7 @@ class LamsaApp extends StatelessWidget {
             create: (_) => SettingsBloc(
               getSettings: GetSettings(settingsRepo),
               saveSettings: SaveSettings(settingsRepo),
+              initial: initialSettings,
             )..add(const SettingsStarted()),
           ),
           // ===== الإدخال الصوتي (الميكروفون) =====
@@ -153,8 +174,10 @@ class LamsaApp extends StatelessWidget {
         ],
         child: BlocBuilder<SettingsBloc, SettingsState>(
           buildWhen: (prev, curr) =>
-              prev.settings.highContrast != curr.settings.highContrast,
+              prev.settings.highContrast != curr.settings.highContrast ||
+              prev.settings.darkMode != curr.settings.darkMode,
           builder: (context, settingsState) {
+            AppPalette.isDark = settingsState.settings.darkMode;
             final highContrast = settingsState.settings.highContrast;
 
             return MaterialApp(
@@ -184,19 +207,22 @@ class LamsaApp extends StatelessWidget {
   }
 
   ThemeData _buildTheme() {
+    final isDark = AppPalette.isDark;
     final base = ThemeData(
-      brightness: Brightness.dark,
+      brightness: isDark ? Brightness.dark : Brightness.light,
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.cyan,
-        surface: AppColors.background,
+      scaffoldBackgroundColor: AppPalette.background,
+      colorScheme:
+          (isDark ? const ColorScheme.dark() : const ColorScheme.light())
+              .copyWith(
+        primary: AppPalette.cyan,
+        surface: AppPalette.background,
       ),
     );
     return base.copyWith(
       textTheme: GoogleFonts.cairoTextTheme(base.textTheme).apply(
-        bodyColor: AppColors.textPrimary,
-        displayColor: AppColors.textPrimary,
+        bodyColor: AppPalette.textPrimary,
+        displayColor: AppPalette.textPrimary,
       ),
     );
   }

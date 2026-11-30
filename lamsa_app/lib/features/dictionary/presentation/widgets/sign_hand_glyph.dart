@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 
 /// أيقونة يد بديلة (Placeholder) لكل بطاقة إشارة، مع مؤشر حركة زخرفي صغير.
 /// عند توفر أصول حقيقية (Lottie/فيديو) استبدلي هذا الودجت فقط.
@@ -23,7 +23,7 @@ class SignHandGlyph extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppColors.cyan.withAlpha(40),
+                  AppPalette.cyan.withAlpha(40),
                   Colors.transparent,
                 ],
               ),
@@ -31,7 +31,7 @@ class SignHandGlyph extends StatelessWidget {
           ),
           Icon(
             Icons.back_hand_rounded,
-            color: AppColors.orange,
+            color: AppPalette.orange,
             size: size * 0.5,
           ),
           Positioned(
@@ -40,7 +40,7 @@ class SignHandGlyph extends StatelessWidget {
             child: Icon(
               Icons.sync_rounded,
               size: size * 0.22,
-              color: AppColors.cyan.withAlpha(200),
+              color: AppPalette.cyan.withAlpha(200),
             ),
           ),
         ],

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/core/constants/app_dimens.dart';
 import 'package:lamsa_app/features/dictionary/presentation/bloc/dictionary_bloc.dart';
 import 'package:lamsa_app/features/dictionary/presentation/widgets/category_chip_bar.dart';
@@ -18,19 +18,19 @@ class DictionaryScreen extends StatelessWidget {
     final bloc = context.read<DictionaryBloc>();
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.background, AppColors.backgroundDeep],
+          colors: [AppPalette.background, AppPalette.backgroundDeep],
         ),
       ),
       child: SafeArea(
         child: BlocBuilder<DictionaryBloc, DictionaryState>(
           builder: (context, state) {
             if (state.status == DictionaryStatus.loading) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.cyan),
+              return Center(
+                child: CircularProgressIndicator(color: AppPalette.cyan),
               );
             }
 
@@ -56,7 +56,7 @@ class DictionaryScreen extends StatelessWidget {
                         '${state.filteredSigns.length} نتائج',
                         style: GoogleFonts.cairo(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppPalette.textSecondary,
                         ),
                       ),
                       const Spacer(),
@@ -65,7 +65,7 @@ class DictionaryScreen extends StatelessWidget {
                         style: GoogleFonts.cairo(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: AppPalette.textPrimary,
                         ),
                       ),
                     ],
@@ -79,7 +79,7 @@ class DictionaryScreen extends StatelessWidget {
                             'لا توجد نتائج مطابقة',
                             style: GoogleFonts.cairo(
                               fontSize: 13,
-                              color: AppColors.textSecondary,
+                              color: AppPalette.textSecondary,
                             ),
                           ),
                         )

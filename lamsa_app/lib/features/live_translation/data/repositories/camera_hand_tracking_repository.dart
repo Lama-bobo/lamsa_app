@@ -147,7 +147,7 @@ class CameraHandTrackingRepository
     if (frames == null || frames.isClosed || controller.value == null) return;
 
     if (hands.isEmpty || hands.first.landmarks.length != 21) {
-      _recognizer.reset();
+      _recognizer.handLost();
       frames.add(const TrackingFrame(
         landmarks: [],
         handDetected: false,

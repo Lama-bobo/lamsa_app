@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/core/constants/app_dimens.dart';
 import 'package:lamsa_app/features/history/domain/entities/history_item.dart';
 import 'package:lamsa_app/features/history/presentation/bloc/history_bloc.dart';
@@ -21,7 +21,7 @@ class ReverseTranslationScreen extends StatelessWidget {
     return BlocListener<ReverseTranslationBloc, ReverseTranslationState>(
       // لما يظهر نص معترف عليه جديد وانتهى الاستماع: احفظيه بالسجل
       listenWhen: (prev, curr) =>
-          prev.recognizedText != curr.recognizedText &&
+          prev.resultCount != curr.resultCount &&
           curr.recognizedText.trim().isNotEmpty &&
           !curr.isListening,
       listener: (context, state) {
@@ -33,11 +33,11 @@ class ReverseTranslationScreen extends StatelessWidget {
             );
       },
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.background, AppColors.backgroundDeep],
+            colors: [AppPalette.background, AppPalette.backgroundDeep],
           ),
         ),
         child: SafeArea(

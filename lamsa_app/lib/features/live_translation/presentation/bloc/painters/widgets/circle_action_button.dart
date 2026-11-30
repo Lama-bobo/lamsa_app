@@ -41,6 +41,8 @@ class CircleActionButton extends StatelessWidget {
             child: Icon(icon, color: AppColors.backgroundDeep, size: size * 0.44),
           )
         : GlassContainer(
+      fillColor: AppColors.glassFill,
+      borderColor: AppColors.glassBorder,
             borderRadius: size / 2,
             child: SizedBox(
               width: size,

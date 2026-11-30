@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:lamsa_app/core/speech/usecases/speech_usecases.dart';
 import 'package:lamsa_app/features/live_translation/domain/entities/hand_landmark.dart';
 import 'package:lamsa_app/features/live_translation/domain/entities/tracking_frame.dart';
 import 'package:lamsa_app/features/live_translation/domain/repositories/hand_tracking_repository.dart';
@@ -16,10 +16,10 @@ class LiveTranslationBloc
    LiveTranslationBloc({
     required HandTrackingRepository repository,
     required SettingsRepository settings,
-    FlutterTts? tts,
+    required SpeakText speakText,
   })  : _repository = repository,
         _settings = settings,
-        _tts = tts ?? FlutterTts(),
+        _speakText = speakText,
         super(const LiveTranslationState()) {
     on<LiveTranslationStarted>(_onStarted);
     on<LiveTranslationStopped>(_onStopped);
@@ -28,36 +28,12 @@ class LiveTranslationBloc
     on<LiveTranslationSpeakRequested>(_onSpeakRequested);
     on<LiveTranslationSpeakingChanged>(_onSpeakingChanged);
     on<LiveTranslationSessionReset>(_onSessionReset);
-
-    unawaited(_configureTts());
   }
 
   final HandTrackingRepository _repository;
   final SettingsRepository _settings;
-  final FlutterTts _tts;
+  final SpeakText _speakText;
   StreamSubscription<TrackingFrame>? _subscription;
-
-  Future<void> _configureTts() async {
-    try {
-      await _tts.setLanguage('ar-SA');
-      await _tts.setSpeechRate(0.45);
-      await _tts.setPitch(1.0);
-      _tts.setStartHandler(_onTtsStart);
-      _tts.setCompletionHandler(_onTtsStop);
-      _tts.setCancelHandler(_onTtsStop);
-      _tts.setErrorHandler((_) => _onTtsStop());
-    } catch (_) {
-      // بعض المحاكيات لا تحتوي محرك نطق عربي؛ التطبيق يعمل بدون النطق.
-    }
-  }
-
-  void _onTtsStart() {
-    if (!isClosed) add(const LiveTranslationSpeakingChanged(isSpeaking: true));
-  }
-
-  void _onTtsStop() {
-    if (!isClosed) add(const LiveTranslationSpeakingChanged(isSpeaking: false));
-  }
 
   void _startListening() {
     _subscription?.cancel();
@@ -106,7 +82,11 @@ class LiveTranslationBloc
         handDetected: frame.handDetected,
         confidence: frame.confidence,
         sourceAspectRatio: frame.sourceAspectRatio,
-        translatedText: hasNewPhrase ? phrase : state.translatedText,
+        translatedText: hasNewPhrase
+            ? '${state.translatedText} $phrase'.trim()
+            : state.translatedText,
+        lastPhrase: hasNewPhrase ? phrase : state.lastPhrase,
+        phraseCount: state.phraseCount + (hasNewPhrase ? 1 : 0),
       ),
     );
   }
@@ -125,11 +105,12 @@ class LiveTranslationBloc
     final text = state.translatedText.trim();
     if (text.isEmpty) return;
 
-       try {
-      final s = await _settings.getSettings();
-      await _tts.setSpeechRate((0.5 * s.speechRate).clamp(0.1, 1.0));
-      await _tts.stop();
-      await _tts.speak(text);
+    try {
+      await _speakText(text, onSpeaking: (speaking) {
+        if (!isClosed) {
+          add(LiveTranslationSpeakingChanged(isSpeaking: speaking));
+        }
+      });
     } catch (_) {
       emit(state.copyWith(isSpeaking: false));
     }
@@ -148,7 +129,7 @@ class LiveTranslationBloc
   ) async {
     await _subscription?.cancel();
     try {
-      await _tts.stop();
+      await _speakText.stop();
     } catch (_) {
       // تجاهل: لا يؤثر على إعادة التهيئة.
     }
@@ -173,7 +154,7 @@ class LiveTranslationBloc
   Future<void> close() async {
     await _subscription?.cancel();
     try {
-      await _tts.stop();
+      await _speakText.stop();
     } catch (_) {
       // تجاهل أخطاء الإيقاف عند الإغلاق.
     }

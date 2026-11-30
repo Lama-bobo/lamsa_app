@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/glass_container.dart';
 
 class MicInputCard extends StatefulWidget {
@@ -70,8 +70,8 @@ class _MicInputCardState extends State<MicInputCard>
                   style: GoogleFonts.cairo(
                     fontSize: 13,
                     color: hasLiveText
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? AppPalette.textPrimary
+                        : AppPalette.textSecondary,
                   ),
                 ),
               ),
@@ -80,16 +80,16 @@ class _MicInputCardState extends State<MicInputCard>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.green.withAlpha(35),
+                  color: AppPalette.green.withAlpha(35),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.green.withAlpha(110)),
+                  border: Border.all(color: AppPalette.green.withAlpha(110)),
                 ),
                 child: Text(
                   'جودة عالية',
                   style: GoogleFonts.cairo(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.green,
+                    color: AppPalette.green,
                   ),
                 ),
               ),
@@ -112,17 +112,17 @@ class _MicInputCardState extends State<MicInputCard>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: widget.isListening
-                          ? AppColors.cyan
-                          : AppColors.glassFill,
+                          ? AppPalette.cyan
+                          : AppPalette.glassFill,
                       border: Border.all(
                         color: widget.isListening
                             ? Colors.transparent
-                            : AppColors.glassBorder,
+                            : AppPalette.glassBorder,
                       ),
                       boxShadow: widget.isListening
                           ? [
                               BoxShadow(
-                                color: AppColors.cyan
+                                color: AppPalette.cyan
                                     .withAlpha((glow * 160).round()),
                                 blurRadius: 18 + 14 * t,
                                 spreadRadius: 2 + 6 * t,
@@ -136,8 +136,8 @@ class _MicInputCardState extends State<MicInputCard>
                 child: Icon(
                   widget.isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
                   color: widget.isListening
-                      ? AppColors.backgroundDeep
-                      : AppColors.textPrimary,
+                      ? AppPalette.onAccent
+                      : AppPalette.textPrimary,
                   size: 32,
                 ),
               ),
@@ -149,7 +149,7 @@ class _MicInputCardState extends State<MicInputCard>
             style: GoogleFonts.cairo(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: AppPalette.textSecondary,
             ),
           ),
         ],

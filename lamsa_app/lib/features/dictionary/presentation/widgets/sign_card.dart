@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/dictionary/domain/entities/sign.dart';
 import 'package:lamsa_app/features/dictionary/presentation/widgets/sign_hand_glyph.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/glass_container.dart';
@@ -42,8 +42,8 @@ class SignCard extends StatelessWidget {
                       isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                       size: 20,
                       color: isFavorite
-                          ? AppColors.orange
-                          : AppColors.textSecondary,
+                          ? AppPalette.orange
+                          : AppPalette.textSecondary,
                     ),
                   ),
                 ),
@@ -52,16 +52,16 @@ class SignCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.cyan.withAlpha(35),
+                    color: AppPalette.cyan.withAlpha(35),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cyan.withAlpha(110)),
+                    border: Border.all(color: AppPalette.cyan.withAlpha(110)),
                   ),
                   child: Text(
                     sign.typeTag,
                     style: GoogleFonts.cairo(
                       fontSize: 9.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.cyan,
+                      color: AppPalette.cyan,
                     ),
                   ),
                 ),
@@ -79,7 +79,7 @@ class SignCard extends StatelessWidget {
               style: GoogleFonts.cairo(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: AppPalette.textPrimary,
               ),
             ),
             const SizedBox(height: 2),
@@ -88,7 +88,7 @@ class SignCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: GoogleFonts.cairo(
                 fontSize: 11.5,
-                color: AppColors.textSecondary,
+                color: AppPalette.textSecondary,
               ),
             ),
             const SizedBox(height: 8),
@@ -102,13 +102,13 @@ class SignCard extends StatelessWidget {
                     child: Container(
                       width: 30,
                       height: 30,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.cyan,
+                        color: AppPalette.cyan,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.play_arrow_rounded,
-                        color: AppColors.backgroundDeep,
+                        color: AppPalette.onAccent,
                         size: 18,
                       ),
                     ),

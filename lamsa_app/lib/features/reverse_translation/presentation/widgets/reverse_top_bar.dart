@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/glass_container.dart';
 
 class ReverseTopBar extends StatelessWidget {
@@ -23,7 +23,7 @@ class ReverseTopBar extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.cyan,
+                    color: AppPalette.cyan,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -32,7 +32,7 @@ class ReverseTopBar extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: AppPalette.textPrimary,
                   ),
                 ),
               ],
@@ -44,14 +44,14 @@ class ReverseTopBar extends StatelessWidget {
             label: 'مساعدة الوصول الشامل',
             child: GestureDetector(
               onTap: onAccessibilityTap,
-              child: const GlassContainer(
+              child: GlassContainer(
                 borderRadius: 16,
                 child: SizedBox(
                   width: 44,
                   height: 44,
                   child: Icon(
                     Icons.accessibility_new_rounded,
-                    color: AppColors.cyan,
+                    color: AppPalette.cyan,
                     size: 22,
                   ),
                 ),

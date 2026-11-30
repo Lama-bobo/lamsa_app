@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/usecases/settings_usecases.dart';
 
@@ -24,7 +23,7 @@ class SettingsSpeechRateChanged extends SettingsEvent {
   List<Object?> get props => [value];
 }
 
-/// عند ترك السلايدر (حفظ في Hive + تطبيق على TTS)
+/// عند ترك السلايدر (حفظ في Hive، ويُطبَّق عند النطق التالي)
 class SettingsSpeechRateCommitted extends SettingsEvent {
   const SettingsSpeechRateCommitted();
 }
@@ -39,6 +38,13 @@ class SettingsDarkModeToggled extends SettingsEvent {
 class SettingsHapticToggled extends SettingsEvent {
   final bool value;
   const SettingsHapticToggled(this.value);
+  @override
+  List<Object?> get props => [value];
+}
+
+class SettingsUserNameChanged extends SettingsEvent {
+  final String value;
+  const SettingsUserNameChanged(this.value);
   @override
   List<Object?> get props => [value];
 }
@@ -64,13 +70,17 @@ class SettingsState extends Equatable {
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final GetSettings getSettings;
   final SaveSettings saveSettings;
-  final FlutterTts _tts = FlutterTts();
 
-  SettingsBloc({required this.getSettings, required this.saveSettings})
-      : super(const SettingsState()) {
+  SettingsBloc({
+    required this.getSettings,
+    required this.saveSettings,
+    AppSettings initial = const AppSettings(),
+  }) : super(SettingsState(settings: initial)) {
     on<SettingsStarted>(_onStarted);
     on<SettingsSpeechRateChanged>(_onRateChanged);
     on<SettingsSpeechRateCommitted>(_onRateCommitted);
+    on<SettingsUserNameChanged>((e, emit) =>
+        _saveAndEmit(emit, state.settings.copyWith(userName: e.value.trim())));
     on<SettingsDarkModeToggled>(
         (e, emit) => _saveAndEmit(emit, state.settings.copyWith(darkMode: e.value)));
     on<SettingsHapticToggled>(
@@ -81,7 +91,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _onStarted(SettingsStarted e, Emitter<SettingsState> emit) async {
     final s = await getSettings(); // قراءة من Hive
-    await _applyTts(s.speechRate);
     emit(SettingsState(settings: s, loaded: true));
   }
 
@@ -93,21 +102,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   Future<void> _onRateCommitted(
       SettingsSpeechRateCommitted e, Emitter<SettingsState> emit) async {
     await saveSettings(state.settings); // كتابة في Hive
-    await _applyTts(state.settings.speechRate);
   }
 
   Future<void> _saveAndEmit(Emitter<SettingsState> emit, AppSettings s) async {
     emit(SettingsState(settings: s, loaded: true));
     await saveSettings(s); // كتابة في Hive
-  }
-
-  /// 1.0 (عادي) -> 0.5 في flutter_tts (القيمة الطبيعية)
-  Future<void> _applyTts(double rate) =>
-      _tts.setSpeechRate((0.5 * rate).clamp(0.1, 1.0));
-
-  @override
-  Future<void> close() {
-    _tts.stop();
-    return super.close();
   }
 }

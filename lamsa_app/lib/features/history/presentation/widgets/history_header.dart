@@ -8,13 +8,13 @@ class HistoryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('نشاطك',
                   style: TextStyle(color: HistoryColors.cyan, fontSize: 12, fontWeight: FontWeight.w600)),
-              Text('السجل والمفضلة', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              const Text('السجل والمفضلة', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
             ],
           ),
         ),
@@ -26,7 +26,7 @@ class HistoryHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: HistoryColors.cyan),
           ),
-          child: const Icon(Icons.history_rounded, color: HistoryColors.cyan, size: 22),
+          child: Icon(Icons.history_rounded, color: HistoryColors.cyan, size: 22),
         ),
       ],
     );

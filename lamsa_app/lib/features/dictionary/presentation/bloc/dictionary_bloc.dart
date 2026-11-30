@@ -3,13 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lamsa_app/features/dictionary/domain/entities/sign.dart';
 import 'package:lamsa_app/features/dictionary/domain/entities/sign_category.dart';
 import 'package:lamsa_app/features/dictionary/domain/repositories/sign_dictionary_repository.dart';
+import 'package:lamsa_app/features/dictionary/domain/repositories/sign_favorites_repository.dart';
 
 part 'dictionary_event.dart';
 part 'dictionary_state.dart';
 
 class DictionaryBloc extends Bloc<DictionaryEvent, DictionaryState> {
-  DictionaryBloc({required SignDictionaryRepository repository})
-      : _repository = repository,
+  DictionaryBloc({
+    required SignDictionaryRepository repository,
+    required SignFavoritesRepository favorites,
+  })  : _repository = repository,
+        _favorites = favorites,
         super(const DictionaryState()) {
     on<DictionaryStarted>(_onStarted);
     on<DictionarySearchChanged>(_onSearchChanged);
@@ -18,6 +22,7 @@ class DictionaryBloc extends Bloc<DictionaryEvent, DictionaryState> {
   }
 
   final SignDictionaryRepository _repository;
+  final SignFavoritesRepository _favorites;
 
   Future<void> _onStarted(
     DictionaryStarted event,
@@ -27,6 +32,7 @@ class DictionaryBloc extends Bloc<DictionaryEvent, DictionaryState> {
     emit(
       state.copyWith(
         status: DictionaryStatus.loaded,
+        favoriteIds: _favorites.load(),
         allSigns: signs,
         filteredSigns: _filter(
           signs,
@@ -69,15 +75,16 @@ class DictionaryBloc extends Bloc<DictionaryEvent, DictionaryState> {
     );
   }
 
-  void _onFavoriteToggled(
+  Future<void> _onFavoriteToggled(
     DictionaryFavoriteToggled event,
     Emitter<DictionaryState> emit,
-  ) {
+  ) async {
     final updated = Set<String>.from(state.favoriteIds);
     if (!updated.add(event.signId)) {
       updated.remove(event.signId);
     }
     emit(state.copyWith(favoriteIds: updated));
+    await _favorites.save(updated);
   }
 
   List<Sign> _filter(

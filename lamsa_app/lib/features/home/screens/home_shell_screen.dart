@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
+import 'package:lamsa_app/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:lamsa_app/features/history/presentation/pages/history_page.dart';
 import 'package:lamsa_app/features/home/presentation/cubit/home_nav_cubit.dart';
 
@@ -36,13 +39,34 @@ class _HomeShellView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // الشاشات const وتقرأ ألوانها من AppPalette، لذلك نعيد إنشاءها عند تغيير الوضع.
+    final dark =
+        context.select((SettingsBloc b) => b.state.settings.darkMode);
+    final tab = context.watch<HomeNavCubit>().state;
+    final lightIcons = dark || tab == HomeTab.live;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            lightIcons ? Brightness.light : Brightness.dark,
+        statusBarBrightness: lightIcons ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: lightIcons
+            ? AppColors.backgroundDeep
+            : AppPalette.backgroundDeep,
+        systemNavigationBarIconBrightness:
+            lightIcons ? Brightness.light : Brightness.dark,
+      ),
+      child: Scaffold(
+      backgroundColor: AppPalette.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
           BlocBuilder<HomeNavCubit, HomeTab>(
-            builder: (context, tab) => _buildTab(tab),
+            builder: (context, tab) => KeyedSubtree(
+              key: ValueKey(dark),
+              child: _buildTab(tab),
+            ),
           ),
           Positioned(
             left: 16,
@@ -62,6 +86,7 @@ class _HomeShellView extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -9,10 +9,15 @@ class SpeakText {
   final SettingsRepository settings;
   const SpeakText({required this.tts, required this.settings});
 
-  Future<void> call(String text) async {
+  Future<void> call(
+    String text, {
+    void Function(bool isSpeaking)? onSpeaking,
+  }) async {
     final s = await settings.getSettings();
-    await tts.speak(text, rate: s.speechRate);
+    await tts.speak(text, rate: s.speechRate, onSpeaking: onSpeaking);
   }
+
+  Future<void> stop() => tts.stop();
 }
 
 class StartListening {

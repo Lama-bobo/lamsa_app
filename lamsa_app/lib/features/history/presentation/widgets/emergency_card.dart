@@ -38,7 +38,7 @@ class EmergencyCard extends StatelessWidget {
             Icon(icon, color: accent, size: 20),
             const Spacer(),
             Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-            const Text('اضغط للنطق فوراً',
+            Text('اضغط للنطق فوراً',
                 style: TextStyle(fontSize: 10, color: HistoryColors.textMuted)),
             const SizedBox(height: 8),
             Align(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/home/presentation/cubit/home_nav_cubit.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/glass_container.dart';
 
@@ -28,7 +29,11 @@ class LamsaBottomNavBar extends StatelessWidget {
     return GlassContainer(
       borderRadius: 30,
       blurSigma: 22,
-      fillColor: const Color(0x66101A2E),
+      // الشريط داكن دائماً؛ أكثر عتامة فوق الشاشات الفاتحة.
+      fillColor: AppPalette.isDark || currentTab == HomeTab.live
+          ? const Color(0x66101A2E)
+          : const Color(0xF0101A2E),
+      borderColor: AppColors.glassBorder,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [

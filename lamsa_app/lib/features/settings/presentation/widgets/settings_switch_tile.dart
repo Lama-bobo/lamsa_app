@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'settings_tile.dart';
 
 class SettingsSwitchTile extends StatelessWidget {
@@ -31,7 +31,7 @@ class SettingsSwitchTile extends StatelessWidget {
         value: value,
         onChanged: onChanged,
         activeThumbColor: Colors.white,
-        activeTrackColor: AppColors.cyan,
+        activeTrackColor: AppPalette.cyan,
         inactiveThumbColor: Colors.white,
         inactiveTrackColor: const Color(0xFF2A3550),
       ),

@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:lamsa_app/core/speech/usecases/speech_usecases.dart';
 import 'package:lamsa_app/features/reverse_translation/domain/entities/speech_recognition_result.dart';
 import 'package:lamsa_app/features/reverse_translation/domain/repositories/speech_recognition_repository.dart';
-import 'package:lamsa_app/features/settings/domain/repositories/settings_repository.dart';
 part 'reverse_translation_event.dart';
 part 'reverse_translation_state.dart';
 
@@ -13,11 +12,9 @@ class ReverseTranslationBloc
     extends Bloc<ReverseTranslationEvent, ReverseTranslationState> {
    ReverseTranslationBloc({
     required SpeechRecognitionRepository repository,
-    required SettingsRepository settings,
-    FlutterTts? tts,
+    required SpeakText speakText,
   })  : _repository = repository,
-        _settings = settings,
-        _tts = tts ?? FlutterTts(),
+        _speakText = speakText,
         super(const ReverseTranslationState()) {
     on<ReverseTranslationMicToggled>(_onMicToggled);
     on<ReverseTranslationSpeechResultReceived>(_onSpeechResultReceived);
@@ -30,40 +27,11 @@ class ReverseTranslationBloc
     on<ReverseTranslationReplayRequested>(_onReplayRequested);
     on<ReverseTranslationSpeakRequested>(_onSpeakRequested);
     on<ReverseTranslationSpeakingChanged>(_onSpeakingChanged);
-
-    unawaited(_configureTts());
   }
 
   final SpeechRecognitionRepository _repository;
-  final SettingsRepository _settings;
-  final FlutterTts _tts;
+  final SpeakText _speakText;
   StreamSubscription<SpeechRecognitionResult>? _subscription;
-
-  Future<void> _configureTts() async {
-    try {
-      await _tts.setLanguage('ar-SA');
-      await _tts.setSpeechRate(0.45);
-      await _tts.setPitch(1.0);
-      _tts.setStartHandler(_onTtsStart);
-      _tts.setCompletionHandler(_onTtsStop);
-      _tts.setCancelHandler(_onTtsStop);
-      _tts.setErrorHandler((_) => _onTtsStop());
-    } catch (_) {
-      // بعض المحاكيات لا تحتوي محرك نطق عربي؛ الشاشة تعمل بدون النطق.
-    }
-  }
-
-  void _onTtsStart() {
-    if (!isClosed) {
-      add(const ReverseTranslationSpeakingChanged(isSpeaking: true));
-    }
-  }
-
-  void _onTtsStop() {
-    if (!isClosed) {
-      add(const ReverseTranslationSpeakingChanged(isSpeaking: false));
-    }
-  }
 
   Future<void> _onMicToggled(
     ReverseTranslationMicToggled event,
@@ -102,6 +70,7 @@ class ReverseTranslationBloc
           listeningStatus: ReverseListeningStatus.idle,
           liveText: '',
           recognizedText: result.text,
+          resultCount: state.resultCount + 1,
           replayTick: state.replayTick + 1,
         ),
       );
@@ -133,11 +102,11 @@ class ReverseTranslationBloc
     if (text.isEmpty) return;
 
     try {
-      // تطبيق سرعة النطق من الإعدادات (1.0 = العادية → 0.45 لمحرك TTS)
-      final settings = await _settings.getSettings();
-      await _tts.setSpeechRate((0.45 * settings.speechRate).clamp(0.1, 1.0));
-      await _tts.stop();
-      await _tts.speak(text);
+      await _speakText(text, onSpeaking: (speaking) {
+        if (!isClosed) {
+          add(ReverseTranslationSpeakingChanged(isSpeaking: speaking));
+        }
+      });
     } catch (_) {
       emit(state.copyWith(isSpeaking: false));
     }
@@ -155,7 +124,7 @@ class ReverseTranslationBloc
     await _subscription?.cancel();
     await _repository.stopListening();
     try {
-      await _tts.stop();
+      await _speakText.stop();
     } catch (_) {
       // تجاهل أخطاء الإيقاف عند الإغلاق.
     }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import '../theme/settings_colors.dart';
 
 /// مربع الأيقونة الملون (يسار/يمين حسب RTL)
@@ -57,7 +57,7 @@ class SettingsTile extends StatelessWidget {
                 children: [
                   Text(title,
                       style: GoogleFonts.cairo(
-                          fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                          fontSize: 14, fontWeight: FontWeight.w800, color: AppPalette.textPrimary)),
                   Text(subtitle,
                       style: GoogleFonts.cairo(fontSize: 11, color: SettingsColors.muted)),
                 ],

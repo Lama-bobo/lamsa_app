@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import '../../domain/entities/app_settings.dart';
 import '../theme/settings_colors.dart';
 import 'settings_tile.dart';
@@ -31,18 +31,18 @@ class SettingsSliderTile extends StatelessWidget {
       child: Column(
         children: [
           SettingsTile(
-            leading: SettingsIconBox(icon: icon, color: AppColors.cyan),
+            leading: SettingsIconBox(icon: icon, color: AppPalette.cyan),
             title: title,
             subtitle: subtitle,
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.cyan,
+                color: AppPalette.cyan,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(percent,
                   style: GoogleFonts.cairo(
-                      fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.cyan)),
+                      fontSize: 11, fontWeight: FontWeight.w800, color: AppPalette.cyan)),
             ),
           ),
           Padding(
@@ -52,10 +52,10 @@ class SettingsSliderTile extends StatelessWidget {
                 SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     trackHeight: 4,
-                    activeTrackColor: AppColors.cyan,
+                    activeTrackColor: AppPalette.cyan,
                     inactiveTrackColor: SettingsColors.surfaceLight,
                     thumbColor: Colors.white,
-                    overlayColor: AppColors.cyan,
+                    overlayColor: AppPalette.cyan,
                   ),
                   child: Slider(
                     min: AppSettings.minSpeechRate,

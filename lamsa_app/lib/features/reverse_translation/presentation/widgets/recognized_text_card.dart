@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/glass_container.dart';
 
 class RecognizedTextCard extends StatelessWidget {
@@ -35,14 +35,14 @@ class RecognizedTextCard extends StatelessWidget {
                       'النص المتعرَّف عليه',
                       style: GoogleFonts.cairo(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: AppPalette.textSecondary,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(
+                    Icon(
                       Icons.format_quote_rounded,
                       size: 14,
-                      color: AppColors.textSecondary,
+                      color: AppPalette.textSecondary,
                     ),
                   ],
                 ),
@@ -56,8 +56,8 @@ class RecognizedTextCard extends StatelessWidget {
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: hasText
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? AppPalette.textPrimary
+                        : AppPalette.textSecondary,
                   ),
                 ),
               ],
@@ -75,12 +75,12 @@ class RecognizedTextCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isSpeaking
-                      ? AppColors.orange
-                      : AppColors.glassFill,
+                      ? AppPalette.orange
+                      : AppPalette.glassFill,
                   border: Border.all(
                     color: isSpeaking
                         ? Colors.transparent
-                        : AppColors.glassBorder,
+                        : AppPalette.glassBorder,
                   ),
                 ),
                 child: Icon(
@@ -88,8 +88,8 @@ class RecognizedTextCard extends StatelessWidget {
                       ? Icons.volume_up_rounded
                       : Icons.volume_up_outlined,
                   color: isSpeaking
-                      ? AppColors.backgroundDeep
-                      : AppColors.textPrimary,
+                      ? AppPalette.onAccent
+                      : AppPalette.textPrimary,
                   size: 20,
                 ),
               ),

@@ -7,6 +7,7 @@ class SettingsLocalDataSource {
   static const _kSpeechRate = 'speech_rate';
   static const _kDarkMode = 'dark_mode';
   static const _kHaptic = 'haptic_feedback';
+  static const _kUserName = 'user_name';
   static const _kHighContrast = 'high_contrast';
 
   final Box _box;
@@ -21,6 +22,7 @@ class SettingsLocalDataSource {
       darkMode: _box.get(_kDarkMode, defaultValue: d.darkMode) as bool,
       hapticEnabled: _box.get(_kHaptic, defaultValue: d.hapticEnabled) as bool,
       highContrast: _box.get(_kHighContrast, defaultValue: d.highContrast) as bool,
+      userName: _box.get(_kUserName, defaultValue: d.userName) as String,
     );
   }
 
@@ -30,5 +32,6 @@ class SettingsLocalDataSource {
         _kDarkMode: s.darkMode,
         _kHaptic: s.hapticEnabled,
         _kHighContrast: s.highContrast,
+        _kUserName: s.userName,
       });
 }

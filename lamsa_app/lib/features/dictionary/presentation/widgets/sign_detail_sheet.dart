@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/dictionary/domain/entities/sign.dart';
 import 'package:lamsa_app/features/dictionary/domain/entities/sign_step.dart';
 import 'package:lamsa_app/features/dictionary/presentation/widgets/sign_hand_glyph.dart';
@@ -26,13 +27,13 @@ class SignDetailSheet extends StatelessWidget {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.backgroundDeep,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        decoration: BoxDecoration(
+          color: AppPalette.backgroundDeep,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           border: Border(
-            top: BorderSide(color: AppColors.glassBorder),
-            left: BorderSide(color: AppColors.glassBorder),
-            right: BorderSide(color: AppColors.glassBorder),
+            top: BorderSide(color: AppPalette.glassBorder),
+            left: BorderSide(color: AppPalette.glassBorder),
+            right: BorderSide(color: AppPalette.glassBorder),
           ),
         ),
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
@@ -43,7 +44,7 @@ class SignDetailSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.glassBorder,
+                color: AppPalette.glassBorder,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -59,14 +60,14 @@ class SignDetailSheet extends StatelessWidget {
                     child: Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.glassFill,
+                        color: AppPalette.glassFill,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.close_rounded,
                         size: 18,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.textPrimary,
                       ),
                     ),
                   ),
@@ -79,7 +80,7 @@ class SignDetailSheet extends StatelessWidget {
                       'دليل الإشارة',
                       style: GoogleFonts.cairo(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: AppPalette.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -88,7 +89,7 @@ class SignDetailSheet extends StatelessWidget {
                       style: GoogleFonts.cairo(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.textPrimary,
                       ),
                     ),
                   ],
@@ -127,7 +128,7 @@ class SignDetailSheet extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
-                      color: AppColors.cyan,
+                      color: AppPalette.cyan,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
@@ -138,13 +139,13 @@ class SignDetailSheet extends StatelessWidget {
                           style: GoogleFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.backgroundDeep,
+                            color: AppPalette.onAccent,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(
+                        Icon(
                           Icons.play_arrow_rounded,
-                          color: AppColors.backgroundDeep,
+                          color: AppPalette.onAccent,
                         ),
                       ],
                     ),
@@ -170,9 +171,9 @@ class _StepCard extends StatelessWidget {
       width: 108,
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppColors.glassFill,
+        color: AppPalette.glassFill,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder),
+        border: Border.all(color: AppPalette.glassBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -182,7 +183,7 @@ class _StepCard extends StatelessWidget {
             style: GoogleFonts.cairo(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: AppColors.cyan,
+              color: AppPalette.cyan,
             ),
           ),
           const SizedBox(height: 8),
@@ -195,7 +196,7 @@ class _StepCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.cairo(
               fontSize: 10.5,
-              color: AppColors.textSecondary,
+              color: AppPalette.textSecondary,
             ),
           ),
         ],

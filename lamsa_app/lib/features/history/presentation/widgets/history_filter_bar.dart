@@ -33,9 +33,9 @@ class HistoryFilterBar extends StatelessWidget {
         const Spacer(),
         GestureDetector(
           onTap: onClear,
-          child: const Row(children: [
+          child: Row(children: [
             Icon(Icons.delete_outline_rounded, color: HistoryColors.danger, size: 16),
-            SizedBox(width: 4),
+            const SizedBox(width: 4),
             Text('مسح',
                 style: TextStyle(color: HistoryColors.danger, fontSize: 12, fontWeight: FontWeight.w700)),
           ]),
@@ -58,7 +58,7 @@ class HistoryFilterBar extends StatelessWidget {
             style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: active ? Colors.white : HistoryColors.textMuted)),
+                color: active ? HistoryColors.textStrong : HistoryColors.textMuted)),
       ),
     );
   }

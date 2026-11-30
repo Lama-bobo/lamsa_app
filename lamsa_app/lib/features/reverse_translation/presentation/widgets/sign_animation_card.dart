@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lamsa_app/core/constants/app_colors.dart';
+import 'package:lamsa_app/core/constants/app_palette.dart';
 import 'package:lamsa_app/features/live_translation/presentation/bloc/painters/widgets/glass_container.dart';
 import 'package:lamsa_app/features/reverse_translation/presentation/bloc/reverse_translation_bloc.dart';
 import 'package:lamsa_app/features/reverse_translation/presentation/widgets/animated_sign_hand.dart';
@@ -40,7 +40,7 @@ class SignAnimationCard extends StatelessWidget {
                       'الإشارة المتحركة',
                       style: GoogleFonts.cairo(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: AppPalette.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -52,7 +52,7 @@ class SignAnimationCard extends StatelessWidget {
                       style: GoogleFonts.cairo(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.textPrimary,
                       ),
                     ),
                   ],
@@ -70,14 +70,14 @@ class SignAnimationCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: hasPhrase
-                          ? AppColors.cyan
-                          : AppColors.glassFill,
+                          ? AppPalette.cyan
+                          : AppPalette.glassFill,
                     ),
                     child: Icon(
                       Icons.play_arrow_rounded,
                       color: hasPhrase
-                          ? AppColors.backgroundDeep
-                          : AppColors.textSecondary,
+                          ? AppPalette.onAccent
+                          : AppPalette.textSecondary,
                     ),
                   ),
                 ),
@@ -102,8 +102,8 @@ class SignAnimationCard extends StatelessWidget {
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: hasPhrase
-                              ? AppColors.cyan
-                              : AppColors.textSecondary,
+                              ? AppPalette.cyan
+                              : AppPalette.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -111,8 +111,8 @@ class SignAnimationCard extends StatelessWidget {
                         Icons.replay_rounded,
                         size: 18,
                         color: hasPhrase
-                            ? AppColors.cyan
-                            : AppColors.textSecondary,
+                            ? AppPalette.cyan
+                            : AppPalette.textSecondary,
                       ),
                     ],
                   ),
@@ -139,9 +139,9 @@ class _SpeedToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.glassFill,
+        color: AppPalette.glassFill,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.glassBorder),
+        border: Border.all(color: AppPalette.glassBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -153,7 +153,7 @@ class _SpeedToggle extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: selected ? AppColors.cyan : Colors.transparent,
+                color: selected ? AppPalette.cyan : Colors.transparent,
                 borderRadius: BorderRadius.circular(9),
               ),
               child: Text(
@@ -162,8 +162,8 @@ class _SpeedToggle extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: selected
-                      ? AppColors.backgroundDeep
-                      : AppColors.textSecondary,
+                      ? AppPalette.onAccent
+                      : AppPalette.textSecondary,
                 ),
               ),
             ),

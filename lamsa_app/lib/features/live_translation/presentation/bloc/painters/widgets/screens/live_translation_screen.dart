@@ -43,12 +43,11 @@ class _LiveTranslationScreenState extends State<LiveTranslationScreen> {
     final cameraRepo = repo is CameraHandTrackingRepository ? repo : null;
         return BlocListener<LiveTranslationBloc, LiveTranslationState>(
       listenWhen: (prev, curr) =>
-          prev.translatedText != curr.translatedText &&
-          curr.translatedText.trim().isNotEmpty,
+          curr.phraseCount > prev.phraseCount,
       listener: (context, state) {
         context.read<HistoryBloc>().add(
               HistoryItemAdded(
-                text: state.translatedText,
+                text: state.lastPhrase,
                 type: TranslationType.signToText,
               ),
             );
